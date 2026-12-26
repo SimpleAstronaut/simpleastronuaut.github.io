@@ -1,0 +1,129 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { profile } from '../../data/profile';
+import { estimateReadingTime, formatDate, withBase } from '../../utils/paths';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  title={`${post.data.title} — ${profile.name}`}
+  description={post.data.description}
+  activeNav="blog"
+>
+  <div class="container">
+    <header class="article-header">
+      <a
+        href={withBase('/blog/')}
+        style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; color: var(--text-muted);"
+      >
+        <Icon name="arrow-left" size={14} />
+        <span>Back to all posts</span>
+      </a>
+
+      <h1 class="article-title">{post.data.title}</h1>
+      <p class="article-subtitle">{post.data.description}</p>
+
+      <div class="post-card-meta" style="margin-bottom: 0;">
+        <time datetime={post.data.pubDate.toISOString()}>
+          Published {formatDate(post.data.pubDate)}
+        </time>
+        {post.data.updatedDate && (
+          <>
+            <span>&middot;</span>
+            <span>Updated {formatDate(post.data.updatedDate)}</span>
+          </>
+        )}
+        <span>&middot;</span>
+        <span>{estimateReadingTime(post.body)}</span>
+        <span>&middot;</span>
+        <span>{post.data.lang}</span>
+      </div>
+
+      {post.data.tags.length > 0 && (
+        <div class="tag-row">
+          {post.data.tags.map((tag) => <span class="tag">#{tag}</span>)}
+        </div>
+      )}
+    </header>
+
+    <div class:list={['article-layout', { 'no-toc': tocHeadings.length === 0 }]}>
+      <article class="prose">
+        <Content />
+
+        {(prevPost || nextPost) && (
+          <nav
+            aria-label="Post navigation"
+            style="margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;"
+          >
+            {prevPost ? (
+              <a class="entry-card" href={withBase(`/blog/${prevPost.id}/`)} style="text-decoration:none;">
+                <span class="fact-label">&larr; Older Post</span>
+                <strong style="display:block; margin-top:4px; color: var(--text);">{prevPost.data.title}</strong>
+              </a>
+            ) : <div />}
+
+            {nextPost && (
+              <a class="entry-card" href={withBase(`/blog/${nextPost.id}/`)} style="text-decoration:none; text-align:right;">
+                <span class="fact-label">Newer Post &rarr;</span>
+                <strong style="display:block; margin-top:4px; color: var(--text);">{nextPost.data.title}</strong>
+              </a>
+            )}
+          </nav>
+        )}
+      </article>
+
+      {tocHeadings.length > 0 && (
+        <aside class="toc-box" aria-label="Table of contents">
+          <h2 class="toc-title">On this page</h2>
+          <ul class="toc-list">
+            {tocHeadings.map((heading) => (
+              <li class={heading.depth === 3 ? 'toc-depth-3' : undefined}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.textContent || pre.textContent || '';
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+          } catch {}
+        });
+        pre.appendChild(btn);
+      });
+    })();
+  </script>
+</BaseLayout>

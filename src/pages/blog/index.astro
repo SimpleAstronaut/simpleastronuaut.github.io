@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { profile } from '../../data/profile';
+import { estimateReadingTime, formatDate, withBase } from '../../utils/paths';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => {
+  if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+  return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+});
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort((a, b) =>
+  a.localeCompare(b),
+);
+---
+
+<BaseLayout
+  title={`Blog — ${profile.name}`}
+  description={`Technical notes, engineering write-ups, and research logs by ${profile.name}.`}
+  activeNav="blog"
+>
+  <div class="container">
+    <section class="hero" style="padding-bottom: 24px;">
+      <div class="section-head" style="margin-bottom: 10px;">
+        <h1 class="hero-name" style="font-size: clamp(1.9rem, 3.6vw, 2.4rem);">Blog &amp; Notes</h1>
+        <a class="mini-btn" href={withBase('/rss.xml')}>
+          <Icon name="rss" size={13} />
+          <span>RSS Feed</span>
+        </a>
+      </div>
+      <p style="margin:0; color: var(--text-secondary); max-width: 66ch;">
+        Engineering notes, research reading logs, and essays published directly from Markdown files in{' '}
+        <code>src/content/blog/</code>. Supports code syntax highlighting and LaTeX math.
+      </p>
+    </section>
+
+    <div class="blog-controls">
+      <input
+        id="blog-search"
+        class="search-input"
+        type="search"
+        placeholder="Search posts by title, keyword, or tag..."
+        aria-label="Search blog posts"
+      />
+      {allTags.length > 0 && (
+        <div class="filter-pills" role="group" aria-label="Filter posts by tag">
+          <button type="button" class="filter-pill active" data-tag="all">
+            All ({posts.length})
+          </button>
+          {allTags.map((tag) => (
+            <button type="button" class="filter-pill" data-tag={tag.toLowerCase()}>
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div id="post-list" class="post-list">
+      {posts.map((post) => (
+        <a
+          class="post-card"
+          href={withBase(`/blog/${post.id}/`)}
+          data-title={post.data.title.toLowerCase()}
+          data-desc={post.data.description.toLowerCase()}
+          data-tags={post.data.tags.map((t) => t.toLowerCase()).join(',')}
+        >
+          <div class="post-card-meta">
+            {post.data.pinned && <span class="badge-type">Pinned</span>}
+            <time datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+            <span>&middot;</span>
+            <span>{estimateReadingTime(post.body)}</span>
+            <span>&middot;</span>
+            <span>{post.data.lang}</span>
+          </div>
+          <h2 class="post-card-title">{post.data.title}</h2>
+          <p class="post-card-desc">{post.data.description}</p>
+          {post.data.tags.length > 0 && (
+            <div class="tag-row">
+              {post.data.tags.map((tag) => <span class="tag">#{tag}</span>)}
+            </div>
+          )}
+        </a>
+      ))}
+    </div>
+
+    <p
+      id="empty-state"
+      style="display:none; text-align:center; padding: 40px 0; color: var(--text-muted);"
+    >
+      No matching posts found. Try clearing the search or selecting another tag.
+    </p>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const searchInput = document.getElementById('blog-search');
+      const pills = Array.from(document.querySelectorAll('.filter-pill'));
+      const cards = Array.from(document.querySelectorAll('#post-list .post-card'));
+      const emptyState = document.getElementById('empty-state');
+
+      let activeTag = 'all';
+
+      function applyFilter() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const title = card.getAttribute('data-title') || '';
+          const desc = card.getAttribute('data-desc') || '';
+          const tags = (card.getAttribute('data-tags') || '').split(',').filter(Boolean);
+
+          const matchesTag = activeTag === 'all' || tags.includes(activeTag);
+          const matchesQuery = !q || title.includes(q) || desc.includes(q) || tags.some((t) => t.includes(q));
+          const show = matchesTag && matchesQuery;
+
+          card.style.display = show ? 'block' : 'none';
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyState) {
+          emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+      }
+
+      searchInput?.addEventListener('input', applyFilter);
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          pills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeTag = pill.getAttribute('data-tag') || 'all';
+          applyFilter();
+        });
+      });
+    })();
+  </script>
+</BaseLayout>
