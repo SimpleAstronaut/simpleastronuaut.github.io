@@ -13,12 +13,12 @@ import { withBase } from '../utils/paths';
   <div class="container">
     <div class="cv-toolbar no-print">
       <div>
-        <strong style="display:block; font-size:0.95rem;">Curriculum Vitae (ATS &amp; Print Ready)</strong>
-        <span style="font-size:0.84rem; color: var(--text-muted);">
+        <strong class="cv-toolbar-title">Curriculum Vitae (ATS &amp; Print Ready)</strong>
+        <span class="cv-toolbar-note">
           Synced automatically from <code>src/data/profile.ts</code>. Click Print to export a clean A4 PDF.
         </span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <div class="cv-toolbar-actions">
         <button type="button" class="btn btn-primary" onclick="window.print()">
           <Icon name="printer" size={15} />
           <span>Print / Save as PDF</span>
@@ -35,9 +35,7 @@ import { withBase } from '../utils/paths';
     <article class="cv-sheet">
       <header class="cv-header">
         <h1>{profile.name}</h1>
-        <div style="font-size:0.94rem; color: var(--text-secondary); margin-top: 4px;">
-          {profile.tagline}
-        </div>
+        <div class="cv-tagline">{profile.tagline}</div>
         <div class="cv-contact-line">
           <span>{profile.location}</span>
           <span>&middot;</span>
@@ -51,7 +49,7 @@ import { withBase } from '../utils/paths';
 
       <section class="cv-section">
         <h2 class="cv-section-title">Research &amp; Career Interests</h2>
-        <p style="margin:0; font-size:0.92rem; color: var(--text-secondary);">
+        <p class="cv-interests">
           {profile.researchInterests.join(' · ')}
         </p>
       </section>
@@ -64,7 +62,7 @@ import { withBase } from '../utils/paths';
               <strong>{edu.institution}</strong>
               <span class="entry-meta">{edu.period}</span>
             </div>
-            <div style="font-size:0.9rem; color: var(--text-secondary);">
+            <div class="cv-line">
               {edu.degree}{edu.department ? `, ${edu.department}` : ''} · {edu.location}{edu.gpa ? ` · ${edu.gpa}` : ''}
             </div>
             <ul class="entry-bullets" style="margin-top: 6px;">
@@ -85,7 +83,7 @@ import { withBase } from '../utils/paths';
               <strong>{proj.title}</strong>
               <span class="entry-meta">{proj.period}</span>
             </div>
-            <div style="font-size:0.88rem; color: var(--text-secondary);">
+            <div class="cv-line cv-line-sm">
               {proj.role} · {proj.subtitle}
             </div>
             <ul class="entry-bullets" style="margin-top: 6px;">
@@ -104,7 +102,7 @@ import { withBase } from '../utils/paths';
                 <strong>{pub.title}</strong>
                 <span class="entry-meta">{pub.year}</span>
               </div>
-              <div style="font-size:0.88rem; color: var(--text-secondary);">
+              <div class="cv-line cv-line-sm">
                 {pub.authors.map((author, idx) => (
                   <>
                     {author === profile.name ? <strong>{author}</strong> : author}
@@ -127,7 +125,7 @@ import { withBase } from '../utils/paths';
               <strong>{exp.role}</strong>
               <span class="entry-meta">{exp.period}</span>
             </div>
-            <div style="font-size:0.9rem; color: var(--text-secondary);">
+            <div class="cv-line">
               {exp.organization} · {exp.location}
             </div>
             <ul class="entry-bullets" style="margin-top: 6px;">
@@ -145,7 +143,7 @@ import { withBase } from '../utils/paths';
               <strong>{project.title}</strong>
               <span class="entry-meta">{project.period}</span>
             </div>
-            <div style="font-size:0.88rem; color: var(--text-secondary);">
+            <div class="cv-line cv-line-sm">
               {project.summary}
             </div>
             <ul class="entry-bullets" style="margin-top: 6px;">
@@ -170,7 +168,7 @@ import { withBase } from '../utils/paths';
       <section class="cv-section">
         <h2 class="cv-section-title">Honors &amp; Competition Awards</h2>
         {profile.awards.map((award) => (
-          <div class="cv-item" style="margin-bottom: 6px;">
+          <div class="cv-item cv-item-tight">
             <div class="entry-top">
               <span><strong>{award.title}</strong> — {award.issuer}</span>
               <span class="entry-meta">{award.year}</span>

@@ -21,28 +21,34 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort((a, 
   activeNav="blog"
 >
   <div class="container">
-    <section class="hero" style="padding-bottom: 24px;">
-      <div class="section-head" style="margin-bottom: 10px;">
-        <h1 class="hero-name" style="font-size: clamp(1.9rem, 3.6vw, 2.4rem);">Blog &amp; Notes</h1>
+    <section class="page-hero">
+      <div class="page-hero-row">
+        <div>
+          <p class="section-eyebrow"><span class="section-num">Journal</span>Notes · Essays · Research Logs</p>
+          <h1 class="page-title">Blog &amp; Notes</h1>
+        </div>
         <a class="mini-btn" href={withBase('/rss.xml')}>
           <Icon name="rss" size={13} />
           <span>RSS Feed</span>
         </a>
       </div>
-      <p style="margin:0; color: var(--text-secondary); max-width: 66ch;">
+      <p class="page-lead">
         Engineering notes, research reading logs, and essays published directly from Markdown files in{' '}
         <code>src/content/blog/</code>. Supports code syntax highlighting and LaTeX math.
       </p>
     </section>
 
     <div class="blog-controls">
-      <input
-        id="blog-search"
-        class="search-input"
-        type="search"
-        placeholder="Search posts by title, keyword, or tag..."
-        aria-label="Search blog posts"
-      />
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true"><Icon name="search" size={17} /></span>
+        <input
+          id="blog-search"
+          class="search-input"
+          type="search"
+          placeholder="Search posts by title, keyword, or tag..."
+          aria-label="Search blog posts"
+        />
+      </div>
       {allTags.length > 0 && (
         <div class="filter-pills" role="group" aria-label="Filter posts by tag">
           <button type="button" class="filter-pill active" data-tag="all">
@@ -58,13 +64,14 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort((a, 
     </div>
 
     <div id="post-list" class="post-list">
-      {posts.map((post) => (
+      {posts.map((post, index) => (
         <a
-          class="post-card"
+          class="post-card reveal"
           href={withBase(`/blog/${post.id}/`)}
           data-title={post.data.title.toLowerCase()}
           data-desc={post.data.description.toLowerCase()}
           data-tags={post.data.tags.map((t) => t.toLowerCase()).join(',')}
+          style={`--reveal-delay: ${Math.min(index * 70, 280)}ms`}
         >
           <div class="post-card-meta">
             {post.data.pinned && <span class="badge-type">Pinned</span>}
@@ -87,10 +94,7 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort((a, 
       ))}
     </div>
 
-    <p
-      id="empty-state"
-      style="display:none; text-align:center; padding: 40px 0; color: var(--text-muted);"
-    >
+    <p id="empty-state" class="empty-state">
       No matching posts found. Try clearing the search or selecting another tag.
     </p>
   </div>
