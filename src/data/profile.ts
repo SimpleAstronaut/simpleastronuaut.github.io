@@ -104,7 +104,7 @@ export const profile = {
   tagline: 'B.Eng. Candidate in Mechatronic Engineering · Reinforcement Learning, Robot Control & Edge AI',
   location: 'Beijing, China',
   statusBadge: 'Seeking RL / Robotics Control / AI Internships & Overseas / HK / Macau Grad Programs',
-  email: 'liumengchen@ncut.edu.cn',
+  email: 'liumengchen@mail.ncut.edu.cn',
   backupEmail: 'escscience@163.com',
   githubUsername: 'SimpleAstronaut',
   // Place your portrait photo at public/avatar.jpg and set avatar: '/avatar.jpg'
@@ -137,8 +137,8 @@ export const profile = {
 
   socials: [
     {
-      label: 'liumengchen@ncut.edu.cn',
-      href: 'mailto:liumengchen@ncut.edu.cn',
+      label: 'liumengchen@mail.ncut.edu.cn',
+      href: 'mailto:liumengchen@mail.ncut.edu.cn',
       icon: 'email',
     },
     {
