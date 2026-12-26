@@ -7,7 +7,7 @@ import { withBase } from '../utils/paths';
 
 <BaseLayout
   title={`Curriculum Vitae — ${profile.name}`}
-  description={`Academic and Software Engineering Curriculum Vitae of ${profile.name}.`}
+  description={`Academic and Engineering Curriculum Vitae of ${profile.name} (Reinforcement Learning, Robot Control & Edge AI).`}
   activeNav="cv"
 >
   <div class="container">
@@ -15,7 +15,7 @@ import { withBase } from '../utils/paths';
       <div>
         <strong style="display:block; font-size:0.95rem;">Curriculum Vitae (ATS &amp; Print Ready)</strong>
         <span style="font-size:0.84rem; color: var(--text-muted);">
-          Synced automatically from <code>src/data/profile.ts</code>. Use Print to save a clean A4 PDF.
+          Synced automatically from <code>src/data/profile.ts</code>. Click Print to export a clean A4 PDF.
         </span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -65,7 +65,7 @@ import { withBase } from '../utils/paths';
               <span class="entry-meta">{edu.period}</span>
             </div>
             <div style="font-size:0.9rem; color: var(--text-secondary);">
-              {edu.degree} · {edu.location}{edu.gpa ? ` · ${edu.gpa}` : ''}
+              {edu.degree}{edu.department ? `, ${edu.department}` : ''} · {edu.location}{edu.gpa ? ` · ${edu.gpa}` : ''}
             </div>
             <ul class="entry-bullets" style="margin-top: 6px;">
               {edu.highlights.map((h) => <li>{h}</li>)}
@@ -78,29 +78,49 @@ import { withBase } from '../utils/paths';
       </section>
 
       <section class="cv-section">
-        <h2 class="cv-section-title">Publications &amp; Manuscripts</h2>
-        {profile.publications.map((pub) => (
+        <h2 class="cv-section-title">Research &amp; Flagship Projects</h2>
+        {profile.researchProjects.map((proj) => (
           <div class="cv-item">
             <div class="entry-top">
-              <strong>{pub.title}</strong>
-              <span class="entry-meta">{pub.year}</span>
+              <strong>{proj.title}</strong>
+              <span class="entry-meta">{proj.period}</span>
             </div>
             <div style="font-size:0.88rem; color: var(--text-secondary);">
-              {pub.authors.map((author, idx) => (
-                <>
-                  {author === profile.name ? <strong>{author}</strong> : author}
-                  {idx < pub.authors.length - 1 ? ', ' : ''}
-                </>
-              ))}
-              {' — '}
-              <em>{pub.venue}</em>
+              {proj.role} · {proj.subtitle}
             </div>
+            <ul class="entry-bullets" style="margin-top: 6px;">
+              {proj.highlights.map((h) => <li>{h}</li>)}
+            </ul>
           </div>
         ))}
       </section>
 
+      {profile.publications.length > 0 && (
+        <section class="cv-section">
+          <h2 class="cv-section-title">Publications &amp; Manuscripts</h2>
+          {profile.publications.map((pub) => (
+            <div class="cv-item">
+              <div class="entry-top">
+                <strong>{pub.title}</strong>
+                <span class="entry-meta">{pub.year}</span>
+              </div>
+              <div style="font-size:0.88rem; color: var(--text-secondary);">
+                {pub.authors.map((author, idx) => (
+                  <>
+                    {author === profile.name ? <strong>{author}</strong> : author}
+                    {idx < pub.authors.length - 1 ? ', ' : ''}
+                  </>
+                ))}
+                {' — '}
+                <em>{pub.venue}</em>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
       <section class="cv-section">
-        <h2 class="cv-section-title">Experience</h2>
+        <h2 class="cv-section-title">Robotics Leadership &amp; Engineering Experience</h2>
         {profile.experience.map((exp) => (
           <div class="cv-item">
             <div class="entry-top">
@@ -118,7 +138,7 @@ import { withBase } from '../utils/paths';
       </section>
 
       <section class="cv-section">
-        <h2 class="cv-section-title">Selected Projects</h2>
+        <h2 class="cv-section-title">Selected Open-Source Projects</h2>
         {profile.projects.map((project) => (
           <div class="cv-item">
             <div class="entry-top">
@@ -137,7 +157,7 @@ import { withBase } from '../utils/paths';
       </section>
 
       <section class="cv-section">
-        <h2 class="cv-section-title">Skills &amp; Standardized Tests</h2>
+        <h2 class="cv-section-title">Technical Skills &amp; AI Workflows</h2>
         <ul class="entry-bullets" style="margin-top: 4px;">
           {profile.skills.map((group) => (
             <li>
@@ -148,7 +168,7 @@ import { withBase } from '../utils/paths';
       </section>
 
       <section class="cv-section">
-        <h2 class="cv-section-title">Honors &amp; Awards</h2>
+        <h2 class="cv-section-title">Honors &amp; Competition Awards</h2>
         {profile.awards.map((award) => (
           <div class="cv-item" style="margin-bottom: 6px;">
             <div class="entry-top">
